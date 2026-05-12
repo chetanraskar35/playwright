@@ -1,0 +1,19 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Environment variables
+.env
+
+# Allure Results
+allure-results/
+allure-report/
+
+# Temporary / Scratch files
+scratch/
+screenshots/
