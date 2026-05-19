@@ -5,20 +5,26 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:bdd": "npx rimraf allure-results && npx bddgen && playwright test",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "allure:generate": "allure generate allure-results --clean -o allure-report",
     "allure:open": "allure open allure-report",
-    "allure:report": "npm run allure:generate && npm run allure:open"
+    "allure:report": "npm run allure:generate && npm run allure:open",
+    "cucumber:report": "node generate-cucumber-report.js && start reports/cucumber-html-report/index.html"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@cucumber/cucumber": "^12.9.0",
     "@playwright/test": "^1.59.1",
     "@types/node": "^25.6.0",
     "allure-commandline": "^2.38.1",
-    "allure-playwright": "^3.7.1"
+    "allure-playwright": "^3.7.1",
+    "cucumber-html-reporter": "^7.2.0",
+    "multiple-cucumber-html-reporter": "^3.10.0",
+    "playwright-bdd": "^8.5.1"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

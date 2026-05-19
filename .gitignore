@@ -17,3 +17,11 @@ allure-report/
 # Temporary / Scratch files
 scratch/
 screenshots/
+
+# Playwright BDD compiled files
+.features-gen/
+
+# Cucumber and local report outputs
+cucumber-report.html
+reports/
+
