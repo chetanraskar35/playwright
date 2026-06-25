@@ -1,0 +1,524 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "SureshIT OrangeHRM API",
+    "description": "Postman collection for OrangeHRM on the SureshIT QA instance.\n\n## Postman sign-in and workspace setup\n1. Sign in at https://identity.getpostman.com/login (or open the Postman desktop app).\n2. Create a workspace: **Workspaces > Create Workspace** → name it `SureshIT QA`.\n3. Import the workspace bundle folder `postman/workspace/SureshIT-OrangeHRM` via **Import > drag folder**.\n4. Select the **SureshIT OrangeHRM - QA** environment in the top-right environment picker.\n\n## OrangeHRM login flow\n1. Run **Login > Web Login** to create a browser session (cookie jar).\n2. Run **Login > Verify Session** to confirm you are authenticated.\n3. For REST API calls, register an OAuth client in OrangeHRM (**Admin > Configuration > Register OAuth Client**), set `client_id` / `client_secret`, then run **Login > Get Access Token**.\n\n## API version\nOrangeHRM 4.x — web login at `/login.php`, OAuth at `/index.php/oauth/issueToken`, API v1 at `/index.php/api/v1/*`.\n\nAPI docs: https://orangehrm.github.io/orangehrm-api-doc/",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('base_url')) {",
+          "    pm.collectionVariables.set('base_url', 'https://ctcorphyd.com/SureshIT');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://ctcorphyd.com/SureshIT"
+    },
+    {
+      "key": "login_url",
+      "value": "https://ctcorphyd.com/SureshIT/login.php"
+    },
+    {
+      "key": "username",
+      "value": "sureshit"
+    },
+    {
+      "key": "password",
+      "value": "sureshit"
+    },
+    {
+      "key": "timezone_offset",
+      "value": "-330"
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "client_secret",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "description": "Web session login and OAuth access token for API calls.",
+      "item": [
+        {
+          "name": "Web Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Login successful', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Welcome');",
+                  "});",
+                  "",
+                  "const loggedInCookie = pm.cookies.get('Loggedin');",
+                  "if (loggedInCookie) {",
+                  "    console.log('Session cookie saved in Postman cookie jar.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "actionID",
+                  "value": "chkAuthentication",
+                  "type": "text"
+                },
+                {
+                  "key": "hdnUserTimeZoneOffset",
+                  "value": "{{timezone_offset}}",
+                  "type": "text"
+                },
+                {
+                  "key": "txtUserName",
+                  "value": "{{username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "txtPassword",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "Submit",
+                  "value": "Login",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{login_url}}",
+              "host": [
+                "{{login_url}}"
+              ]
+            },
+            "description": "Logs into OrangeHRM using the same form fields as the Playwright LoginPage (`txtUserName`, `txtPassword`).\n\nCredentials default to the QA test user from the Playwright suite. Override `username` and `password` in the environment."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('User session is active', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Logout');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/index.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php"
+              ]
+            },
+            "description": "Confirms the web login session is active by checking for the Logout link."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Access token is present', function () {",
+                  "    pm.expect(response.access_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (response.access_token) {",
+                  "    pm.collectionVariables.set('access_token', response.access_token);",
+                  "    if (pm.environment.name) {",
+                  "        pm.environment.set('access_token', response.access_token);",
+                  "    }",
+                  "    console.log('Access token saved to collection/environment variables.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/index.php/oauth/issueToken",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "oauth",
+                "issueToken"
+              ]
+            },
+            "description": "Exchange OAuth client credentials for a bearer access token.\n\nRegister the client in OrangeHRM at:\n`{{base_url}}/index.php/admin/registerOAuthClient`"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout request completed', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/index.php?ACT=logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php"
+              ],
+              "query": [
+                {
+                  "key": "ACT",
+                  "value": "logout"
+                }
+              ]
+            },
+            "description": "Ends the OrangeHRM web session."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "description": "Employee management endpoints aligned with the Playwright add-employee tests.",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee"
+              ]
+            },
+            "description": "Retrieve the list of employees."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee",
+                "{{employee_id}}"
+              ]
+            },
+            "description": "Retrieve a single employee by numeric ID. Set `employee_id` in environment or collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 or 201', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (response && response.id) {",
+                  "    pm.collectionVariables.set('employee_id', response.id);",
+                  "    if (pm.environment.name) {",
+                  "        pm.environment.set('employee_id', response.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"chetan\",\n  \"lastName\": \"Raskar\",\n  \"employeeId\": \"E{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee"
+              ]
+            },
+            "description": "Create a new employee via API. Default payload mirrors the Playwright BDD test data."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "user"
+              ]
+            },
+            "description": "Retrieve system users."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reference Data",
+      "item": [
+        {
+          "name": "Get Job Titles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/jobTitle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "jobTitle"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/location",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "location"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employment Statuses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employmentStatus",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employmentStatus"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
