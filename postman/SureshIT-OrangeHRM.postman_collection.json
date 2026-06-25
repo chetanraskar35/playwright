@@ -1,0 +1,355 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "SureshIT OrangeHRM API",
+    "description": "Postman collection for OrangeHRM REST API access on the SureshIT instance.\n\n## Prerequisites\n1. Log in to OrangeHRM as an admin user.\n2. Go to **Admin > Configuration > Register OAuth Client**.\n3. Create a client and note the **Client ID** and **Client Secret**.\n4. Import the companion environment file and set `client_id` and `client_secret`.\n5. Run **Get Access Token** first; it saves the bearer token for all other requests.\n\n## API version\nThis instance uses OrangeHRM 4.x with API v1 (`/index.php/api/v1/*`) and OAuth client credentials (`/index.php/oauth/issueToken`).\n\nAPI docs: https://orangehrm.github.io/orangehrm-api-doc/",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('base_url')) {",
+          "    pm.collectionVariables.set('base_url', 'https://ctcorphyd.com/SureshIT');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://ctcorphyd.com/SureshIT"
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "client_secret",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "Obtain a bearer access token via OAuth 2.0 client credentials.",
+      "item": [
+        {
+          "name": "Get Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Access token is present', function () {",
+                  "    pm.expect(response.access_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (response.access_token) {",
+                  "    pm.collectionVariables.set('access_token', response.access_token);",
+                  "    if (pm.environment.name) {",
+                  "        pm.environment.set('access_token', response.access_token);",
+                  "    }",
+                  "    console.log('Access token saved to collection/environment variables.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/index.php/oauth/issueToken",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "oauth",
+                "issueToken"
+              ]
+            },
+            "description": "Exchange OAuth client credentials for a bearer access token.\n\nRegister the client in OrangeHRM at:\n`{{base_url}}/index.php/admin/registerOAuthClient`"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "description": "Employee management endpoints aligned with the Playwright add-employee tests.",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee"
+              ]
+            },
+            "description": "Retrieve the list of employees."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee",
+                "{{employee_id}}"
+              ]
+            },
+            "description": "Retrieve a single employee by numeric ID. Set `employee_id` in environment or collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 or 201', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "if (response && response.id) {",
+                  "    pm.collectionVariables.set('employee_id', response.id);",
+                  "    if (pm.environment.name) {",
+                  "        pm.environment.set('employee_id', response.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"chetan\",\n  \"lastName\": \"Raskar\",\n  \"employeeId\": \"E{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employee"
+              ]
+            },
+            "description": "Create a new employee via API. Default payload mirrors the Playwright BDD test data."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "user"
+              ]
+            },
+            "description": "Retrieve system users."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reference Data",
+      "item": [
+        {
+          "name": "Get Job Titles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/jobTitle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "jobTitle"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/location",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "location"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employment Statuses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/api/v1/employmentStatus",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "api",
+                "v1",
+                "employmentStatus"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
