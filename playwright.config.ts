@@ -22,7 +22,7 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
  * - features: Specifies the glob pattern where feature files are located.
  * - steps: Specifies the files containing Given/When/Then definitions and custom fixtures.
  */
-const testDir = defineBddConfig({
+const bddTestDir = defineBddConfig({
   features: 'features/*.feature',
   steps: ['steps/*.ts', 'fixtures/baseTest.ts'],
 });
@@ -32,25 +32,16 @@ const testDir = defineBddConfig({
  * This object is exported as default to govern Playwright's execution runtime.
  */
 export default defineConfig({
-  // Specifies the directory containing the tests to execute (in our case, the BDD generated tests)
-  testDir,
-
-  // Global Setup runs once BEFORE any test execution begins. We use it to prepare directories and write environment properties.
   globalSetup: require.resolve('./global-setup'),
 
-  // Max time in milliseconds allowed for a single test scenario to run (60,000ms = 60 seconds)
   timeout: 60000,
 
-  // Whether to run tests in files in parallel. BDD-generated scenarios within a file run in worker instances.
   fullyParallel: true,
 
-  // Prevents committing test.only focused tests to version control on continuous integration environments
   forbidOnly: !!process.env.CI,
 
-  // Dictates test retries. We retry twice on CI if a test fails (to handle potential network flakes), else 0 retries locally.
   retries: process.env.CI ? 2 : 0,
 
-  // The number of simultaneous worker threads running our tests. Set to 1 to run sequentially and prevent frame locator race conditions.
   workers: 1,
 
   /**
@@ -91,8 +82,21 @@ export default defineConfig({
    */
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] }, // Desktop Chrome layout simulation
+      name: 'bdd',
+      testDir: bddTestDir,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'api',
+      testDir: path.resolve(__dirname, 'tests/api'),
+      testMatch: /.*\.api\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: process.env.API_BASE_URL || 'https://ctcorphyd.com/SureshIT',
+        extraHTTPHeaders: {
+          Accept: 'application/json',
+        },
+      },
     },
   ],
 });

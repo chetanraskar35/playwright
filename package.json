@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:bdd": "npx rimraf allure-results && npx bddgen && playwright test",
+    "test:bdd": "npx rimraf allure-results && npx bddgen && playwright test --project=bdd",
+    "test:api": "playwright test --project=api",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "allure:generate": "allure generate allure-results --clean -o allure-report",
